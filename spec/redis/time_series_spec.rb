@@ -532,7 +532,8 @@ RSpec.describe Redis::TimeSeries do
       )
       # Both are the server's rather than the gem's: Redis 8 reports its default policy explicitly,
       # and memory_usage is an allocator detail that moves between server versions.
-      expect(info.duplicate_policy).to be_block
+      server_default = redis.with { |conn| conn.config(:get, "ts-duplicate-policy")["ts-duplicate-policy"] }
+      expect(info.duplicate_policy).to eq(Redis::TimeSeries::DuplicatePolicy.new(server_default || :block))
       expect(info.memory_usage).to be_a(Integer).and(be_positive)
     end
 
